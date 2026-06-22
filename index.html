@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Name — GIS & Climate Portfolio</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ─── DESIGN TOKENS ─────────────────────────────────────── */
+    :root {
+      /* Backgrounds: parchment base, deep moss for alternate sections */
+      --bg:        #f2ede3;
+      --bg-moss:   #1e2d1f;   /* deep forest — used as bold section bg */
+      --bg-fern:   #2a3d2b;   /* slightly lighter forest for cards on moss */
+      --surface:   #faf7f1;
+      --border:    #c5bc9e;
+      --border2:   #9aaa7a;   /* green-tinted border */
+
+      /* Green palette — the main colour story */
+      --green-dark:  #2d5016;  /* deep canopy */
+      --green-mid:   #4a7c1f;  /* vivid leaf */
+      --green-bright:#72b035;  /* fresh spring green — eye-catching */
+      --green-sage:  #7a9e5a;  /* sage — on parchment */
+      --green-pale:  #c8dea8;  /* pale fern — bg washes */
+      --green-wash:  #e8f2d8;  /* very light green wash */
+
+      /* Earthy neutrals */
+      --sienna:    #7a5c3a;
+      --text:      #1c2412;   /* very dark green-black */
+      --muted:     #4a5e38;   /* muted green-brown */
+      --contour:   #a8b88a;   /* green-tinted contour lines */
+      --contour2:  #8a9e68;
+
+      --heading: 'DM Serif Display', serif;
+      --body:    'DM Sans', sans-serif;
+    }
+
+    /* ─── RESET & BASE ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    a { color: var(--green-mid); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ─── CONTOUR PATTERN — green-tinted ───────────────────── */
+    .contour-bg {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cpath d='M-20,100 Q50,60 120,100 Q190,140 260,100 Q330,60 420,100' fill='none' stroke='%23a8b88a' stroke-width='1' opacity='0.55'/%3E%3Cpath d='M-20,130 Q50,90 120,130 Q190,170 260,130 Q330,90 420,130' fill='none' stroke='%23a8b88a' stroke-width='1' opacity='0.4'/%3E%3Cpath d='M-20,70 Q50,30 120,70 Q190,110 260,70 Q330,30 420,70' fill='none' stroke='%23a8b88a' stroke-width='1' opacity='0.4'/%3E%3Cpath d='M-20,160 Q50,120 120,160 Q190,200 260,160 Q330,120 420,160' fill='none' stroke='%23a8b88a' stroke-width='0.7' opacity='0.3'/%3E%3Cpath d='M-20,40 Q50,0 120,40 Q190,80 260,40 Q330,0 420,40' fill='none' stroke='%23a8b88a' stroke-width='0.7' opacity='0.3'/%3E%3C/svg%3E");
+      background-size: 400px 200px;
+    }
+
+    /* Dark moss contour — for use on deep green sections */
+    .contour-bg-dark {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cpath d='M-20,100 Q50,60 120,100 Q190,140 260,100 Q330,60 420,100' fill='none' stroke='%234a7c1f' stroke-width='1.2' opacity='0.5'/%3E%3Cpath d='M-20,130 Q50,90 120,130 Q190,170 260,130 Q330,90 420,130' fill='none' stroke='%234a7c1f' stroke-width='1' opacity='0.35'/%3E%3Cpath d='M-20,70 Q50,30 120,70 Q190,110 260,70 Q330,30 420,70' fill='none' stroke='%234a7c1f' stroke-width='1' opacity='0.35'/%3E%3Cpath d='M-20,160 Q50,120 120,160 Q190,200 260,160 Q330,120 420,160' fill='none' stroke='%234a7c1f' stroke-width='0.8' opacity='0.25'/%3E%3Cpath d='M-20,40 Q50,0 120,40 Q190,80 260,40 Q330,0 420,40' fill='none' stroke='%234a7c1f' stroke-width='0.8' opacity='0.25'/%3E%3C/svg%3E");
+      background-size: 400px 200px;
+    }
+
+    /* ─── LAYOUT ────────────────────────────────────────────── */
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+
+    .label {
+      font-family: var(--body);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .label::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1.5px;
+      background: var(--green-bright);
+    }
+    /* Light label — for use on dark moss sections */
+    .label-light {
+      color: var(--green-pale);
+    }
+    .label-light::before { background: var(--green-bright); }
+
+    h1, h2, h3 { font-family: var(--heading); line-height: 1.2; color: var(--text); }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 400; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 400; margin-bottom: 32px; }
+    h3 { font-size: 1.1rem; font-weight: 400; margin-bottom: 8px; font-family: var(--heading); }
+    p  { color: var(--muted); max-width: 620px; }
+
+    /* ─── NAV ───────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(242, 237, 227, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--green-bright);
+      padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-name {
+      font-family: var(--heading);
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .nav-name::before {
+      content: '⊕ ';
+      font-size: 0.85rem;
+      color: var(--green-bright);
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      font-size: 0.875rem; color: var(--muted);
+      font-family: var(--body); font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--green-mid); text-decoration: none; }
+
+    /* ─── HERO ──────────────────────────────────────────────── */
+    #hero {
+      padding: 100px 0 80px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      background: var(--green-wash);
+    }
+    /* Topo circle decorations — bright green on the pale wash */
+    #hero::before {
+      content: '';
+      position: absolute; right: -60px; top: -80px;
+      width: 520px; height: 520px; border-radius: 50%;
+      border: 1.5px solid var(--green-sage);
+      opacity: 0.4; pointer-events: none;
+    }
+    #hero::after {
+      content: '';
+      position: absolute; right: -20px; top: -40px;
+      width: 380px; height: 380px; border-radius: 50%;
+      border: 1px solid var(--green-bright);
+      opacity: 0.25; pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+
+    /* Green stripe at left edge of hero */
+    .hero-stripe {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(to bottom, var(--green-bright), var(--green-dark));
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green-dark);
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      color: var(--green-pale);
+      font-family: var(--body); font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green-bright);
+      animation: pulse 2.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+
+    .hero-title { margin-bottom: 20px; }
+    .hero-title em { color: var(--green-mid); font-style: italic; }
+
+    .hero-sub {
+      font-size: 1.05rem; color: var(--muted);
+      margin-bottom: 32px; max-width: 500px; line-height: 1.8;
+    }
+    .hero-coord {
+      font-size: 0.78rem; color: var(--contour2);
+      font-family: monospace; letter-spacing: 0.06em; margin-bottom: 36px;
+    }
+
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 11px 22px; border-radius: 4px;
+      font-family: var(--body); font-weight: 600; font-size: 0.88rem;
+      transition: all 0.2s; cursor: pointer; letter-spacing: 0.01em;
+    }
+    .btn-primary { background: var(--green-mid); color: #f2ede3; }
+    .btn-primary:hover { background: var(--green-dark); text-decoration: none; }
+    .btn-ghost { border: 1.5px solid var(--border2); color: var(--text); background: transparent; }
+    .btn-ghost:hover { border-color: var(--green-mid); color: var(--green-mid); text-decoration: none; }
+
+    /* ─── MAP SECTION — deep moss background ───────────────── */
+    #map-section {
+      background: var(--bg-moss);
+      border-bottom: 3px solid var(--green-bright);
+    }
+    #map-section .label { color: var(--green-bright); }
+    #map-section h2 { color: var(--green-pale); }
+    #map-section p { color: var(--green-pale); opacity: 0.75; }
+
+    #map {
+      width: 100%; height: 480px;
+      border-radius: 4px;
+      border: 2px solid var(--green-bright);
+      overflow: hidden;
+    }
+    .map-frame { position: relative; display: inline-block; width: 100%; }
+    .map-frame::before, .map-frame::after {
+      content: ''; position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--green-bright); border-style: solid;
+      z-index: 10; pointer-events: none;
+    }
+    .map-frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .map-frame::after  { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .map-frame-inner { position: relative; }
+    .map-frame-inner::before, .map-frame-inner::after {
+      content: ''; position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--green-bright); border-style: solid;
+      z-index: 10; pointer-events: none;
+    }
+    .map-frame-inner::before { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .map-frame-inner::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .map-caption {
+      margin-top: 10px; font-size: 0.8rem;
+      color: var(--green-sage); font-family: monospace; opacity: 0.7;
+    }
+
+    /* ─── CASE STUDIES ──────────────────────────────────────── */
+    #work { background: var(--bg); }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--green-bright);
+      border-radius: 4px;
+      padding: 28px;
+      transition: border-top-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .case-card:hover {
+      border-top-color: var(--green-dark);
+      box-shadow: 0 4px 20px rgba(74, 124, 31, 0.1);
+    }
+    .case-tag {
+      font-size: 0.72rem; font-family: var(--body); font-weight: 600;
+      color: var(--green-mid); letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .case-card h3 { color: var(--text); margin-bottom: 10px; }
+    .case-card p  { font-size: 0.9rem; margin-bottom: 16px; }
+    .case-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill {
+      font-size: 0.72rem;
+      background: var(--green-wash);
+      border: 1px solid var(--green-pale);
+      color: var(--green-dark);
+      border-radius: 3px; padding: 3px 9px;
+      font-family: var(--body); font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    /* ─── SKILLS — alternating green accent tops ────────────── */
+    #skills { background: var(--green-wash); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    /* Each skill card gets a different shade of green on top */
+    .skill-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px; padding: 20px;
+      border-top: 3px solid var(--green-bright);
+    }
+    .skill-group:nth-child(2) { border-top-color: var(--green-mid); }
+    .skill-group:nth-child(3) { border-top-color: var(--green-sage); }
+    .skill-group:nth-child(4) { border-top-color: var(--green-dark); }
+
+    .skill-group h3 {
+      font-family: var(--body); font-size: 0.78rem; font-weight: 600;
+      color: var(--green-mid); margin-bottom: 12px;
+      text-transform: uppercase; letter-spacing: 0.1em;
+    }
+    .skill-group ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .skill-group li {
+      font-size: 0.9rem; color: var(--muted);
+      padding-left: 14px; position: relative;
+    }
+    .skill-group li::before {
+      content: '▸'; position: absolute; left: 0;
+      color: var(--green-bright); font-size: 0.65rem; top: 3px;
+    }
+
+    /* ─── ABOUT — deep moss section ─────────────────────────── */
+    #about {
+      background: var(--bg-moss);
+      border-bottom: 1px solid var(--green-dark);
+    }
+    #about h2 { color: var(--green-pale); }
+    #about p  { color: rgba(200, 222, 168, 0.75); }
+
+    #about blockquote {
+      border-left: 3px solid var(--green-bright);
+      padding: 4px 0 4px 20px;
+      margin: 28px 0;
+      font-family: var(--heading);
+      font-size: 1.15rem;
+      color: var(--green-pale);
+      font-style: italic;
+      max-width: 600px; line-height: 1.6;
+    }
+
+    /* ─── CONTACT ───────────────────────────────────────────── */
+    #contact { border-bottom: none; background: var(--bg); }
+
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 52px 48px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    /* Green topo rings in contact card */
+    .contact-card::before {
+      content: '';
+      position: absolute; right: -80px; bottom: -80px;
+      width: 320px; height: 320px; border-radius: 50%;
+      border: 1px solid var(--green-pale); opacity: 0.6;
+    }
+    .contact-card::after {
+      content: '';
+      position: absolute; right: -30px; bottom: -30px;
+      width: 200px; height: 200px; border-radius: 50%;
+      border: 1.5px solid var(--green-bright); opacity: 0.35;
+    }
+    /* Third ring */
+    .contact-card .ring3 {
+      position: absolute; right: -120px; bottom: -120px;
+      width: 460px; height: 460px; border-radius: 50%;
+      border: 1px solid var(--green-pale); opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .contact-card h2 { margin-bottom: 12px; position: relative; z-index: 1; }
+    .contact-card p  { margin: 0 auto 28px; position: relative; z-index: 1; }
+    .contact-links {
+      display: flex; justify-content: center; gap: 12px;
+      flex-wrap: wrap; position: relative; z-index: 1;
+    }
+
+    /* ─── FOOTER ────────────────────────────────────────────── */
+    footer {
+      padding: 20px 24px; text-align: center;
+      font-size: 0.78rem; color: var(--green-sage);
+      background: var(--bg-moss);
+      font-family: monospace; letter-spacing: 0.04em;
+    }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      nav { flex-direction: column; gap: 10px; align-items: flex-start; }
+      .contact-card { padding: 32px 20px; }
+      #map { height: 300px; }
+      #hero::before, #hero::after { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       NAVIGATION
+       Replace "Your Name" with your actual name.
+  ════════════════════════════════════════════ -->
+  <nav>
+    <span class="nav-name">Your Name</span>
+    <ul class="nav-links">
+      <li><a href="#map-section">Map</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+       Edit the text between the tags below.
+  ════════════════════════════════════════════ -->
+  <section id="hero" class="contour-bg">
+    <div class="hero-stripe"></div>
+    <div class="container">
+      <div class="hero-inner">
+
+        <div class="hero-tag">Open to opportunities</div>
+
+        <!-- Main headline — edit this -->
+        <h1 class="hero-title">
+          GIS specialist mapping<br>
+          <em>climate & environmental impact</em>
+        </h1>
+
+        <!-- One-sentence description — edit this -->
+        <p class="hero-sub">
+          I use spatial data to support environmental decision-making —
+          from EIA mapping to carbon and green space analysis.
+        </p>
+
+        <!-- Decorative coordinate string — edit to your city's coordinates -->
+        <p class="hero-coord">1°21'N 103°49'E · Singapore</p>
+
+        <div class="btn-group">
+          <a href="#map-section" class="btn btn-primary">Explore the map</a>
+          <a href="#contact"     class="btn btn-ghost">Get in touch</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       FEATURED MAP — dark moss background
+       The live Leaflet map. Edit markers below.
+  ════════════════════════════════════════════ -->
+  <section id="map-section" class="contour-bg-dark">
+    <div class="container">
+
+      <p class="label label-light">Featured project</p>
+      <h2>Green Space Explorer</h2>
+
+      <p style="margin-bottom: 24px;">
+        An interactive map showing urban green space coverage — built with Leaflet.js
+        and OpenStreetMap data. Click the markers to explore. Replace them with your
+        own project locations.
+      </p>
+
+      <div class="map-frame">
+        <div class="map-frame-inner">
+          <div id="map"></div>
+        </div>
+      </div>
+
+      <p class="map-caption">
+        © OpenStreetMap contributors · © CARTO · Built with Leaflet.js
+      </p>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       CASE STUDIES
+       Each .case-card is one project.
+  ════════════════════════════════════════════ -->
+  <section id="work">
+    <div class="container">
+
+      <p class="label">Selected work</p>
+      <h2>Case studies</h2>
+
+      <div class="case-grid">
+
+        <!-- PROJECT 1 — edit or duplicate this card -->
+        <div class="case-card">
+          <div class="case-tag">EIA Mapping</div>
+          <h3>Flood-risk spatial analysis</h3>
+          <p>
+            Mapped flood-prone zones for an environmental impact assessment,
+            combining elevation data with land-use layers to identify at-risk communities.
+          </p>
+          <div class="case-meta">
+            <span class="pill">QGIS</span>
+            <span class="pill">ArcGIS</span>
+            <span class="pill">DEM analysis</span>
+          </div>
+        </div>
+
+        <!-- PROJECT 2 — edit this card -->
+        <div class="case-card">
+          <div class="case-tag">SIA Mapping</div>
+          <h3>Community impact mapping</h3>
+          <p>
+            Produced spatial outputs for a Social Impact Assessment, visualising
+            infrastructure proximity and affected population distribution.
+          </p>
+          <div class="case-meta">
+            <span class="pill">QGIS</span>
+            <span class="pill">Python</span>
+            <span class="pill">Census data</span>
+          </div>
+        </div>
+
+        <!-- PROJECT 3 — edit or remove this card -->
+        <div class="case-card">
+          <div class="case-tag">Climate GIS</div>
+          <h3>Urban heat island analysis</h3>
+          <p>
+            Placeholder for your next project. Describe the context,
+            your role, the tools you used, and what the outcome was.
+          </p>
+          <div class="case-meta">
+            <span class="pill">Earth Engine</span>
+            <span class="pill">Landsat</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       SKILLS
+       Add or remove items from each list freely.
+  ════════════════════════════════════════════ -->
+  <section id="skills">
+    <div class="container">
+
+      <p class="label">Toolkit</p>
+      <h2>Skills & tools</h2>
+
+      <div class="skills-grid">
+
+        <div class="skill-group">
+          <h3>GIS Software</h3>
+          <ul>
+            <li>QGIS</li>
+            <li>ArcGIS Pro</li>
+            <li>Google Earth Engine</li>
+            <li>MapInfo</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3>Web Mapping</h3>
+          <ul>
+            <li>Leaflet.js</li>
+            <li>Mapbox GL</li>
+            <li>OpenStreetMap</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3>Data & Analysis</h3>
+          <ul>
+            <li>Python (geopandas)</li>
+            <li>Remote sensing</li>
+            <li>Spatial statistics</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3>Domains</h3>
+          <ul>
+            <li>EIA / SIA</li>
+            <li>Carbon mapping</li>
+            <li>Urban ecology</li>
+            <li>Climate risk</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       ABOUT — deep moss green section
+       Write this in your own voice.
+  ════════════════════════════════════════════ -->
+  <section id="about" class="contour-bg-dark">
+    <div class="container">
+
+      <p class="label label-light">About</p>
+      <h2>Why climate GIS</h2>
+
+      <blockquote>
+        "Spatial data is one of the most powerful tools we have for understanding
+        how environmental change plays out across real communities and ecosystems."
+      </blockquote>
+
+      <p>
+        I'm a GIS specialist with a background in environmental impact assessment,
+        now focused on applying spatial analysis to climate and sustainability challenges.
+        I care about turning complex geographic data into maps that actually help
+        decision-makers understand what's at stake.
+      </p>
+
+      <br>
+
+      <p>
+        Currently exploring: carbon mapping, urban green space analysis,
+        and climate risk visualisation. Always learning.
+      </p>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       CONTACT
+       Replace the email and LinkedIn URL below.
+  ════════════════════════════════════════════ -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-card">
+        <div class="ring3"></div>
+        <h2>Let's connect</h2>
+        <p>
+          Open to roles in climate GIS, environmental data, and spatial analysis.
+          Feel free to reach out.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:your@email.com"               class="btn btn-primary">Email me</a>
+          <a href="https://linkedin.com/in/yourprofile" class="btn btn-ghost" target="_blank">LinkedIn</a>
+          <a href="https://github.com/yourusername"     class="btn btn-ghost" target="_blank">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════ -->
+  <footer>
+    <p>© 2026 Your Name · Built with Leaflet.js & GitHub Pages · 1°21'N 103°49'E</p>
+  </footer>
+
+
+  <!-- ═══════════════════════════════════════════
+       LEAFLET MAP JAVASCRIPT
+       Edit the coordinates and marker text below.
+  ════════════════════════════════════════════ -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+
+    // 1. CREATE THE MAP
+    // [latitude, longitude] and zoom level.
+    // 1.3521, 103.8198 = Singapore — change to your city.
+    const map = L.map('map').setView([1.3521, 103.8198], 11);
+
+    // 2. ADD MAP TILES
+    // Using CartoDB Voyager — warm cartographic style.
+    L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      {
+        attribution: '© OpenStreetMap contributors © CARTO',
+        maxZoom: 19
+      }
+    ).addTo(map);
+
+    // 3. ADD MARKERS
+    // Format: L.marker([latitude, longitude]).addTo(map).bindPopup("Text");
+    // Replace these with your real project locations.
+
+    // ── MARKER 1 ── Replace with your project location
+    L.marker([1.3000, 103.8000])
+      .addTo(map)
+      .bindPopup(
+        '<strong>Flood-risk mapping</strong><br>EIA project, 2023<br>Tools: QGIS, DEM data'
+      );
+
+    // ── MARKER 2 ── Replace with your project location
+    L.marker([1.3800, 103.7600])
+      .addTo(map)
+      .bindPopup(
+        '<strong>Community impact mapping</strong><br>SIA project, 2024<br>Tools: QGIS, Census data'
+      );
+
+    // ── MARKER 3 ── Replace with your project location
+    L.marker([1.4200, 103.8300])
+      .addTo(map)
+      .bindPopup(
+        '<strong>Green space analysis</strong><br>Urban ecology, 2024<br>Tools: Earth Engine, Landsat'
+      );
+
+  </script>
+
+</body>
+</html>
