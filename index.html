@@ -3,40 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Jeslyn Ng — GIS Portfolio</title>
+  <title>Jeslyn Ng - GIS Portfolio</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
   <style>
-    /* ─── DESIGN TOKENS ─────────────────────────────────────── */
+
+    /* =============================================================
+       DESIGN TOKENS
+       All colours are defined here. Edit this section to retheme
+       the entire site without touching anything else.
+    ============================================================= */
     :root {
-      /* Backgrounds: parchment base, deep moss for alternate sections */
-      --bg:        #f2ede3;
-      --bg-moss:   #1e2d1f;   /* deep forest — used as bold section bg */
-      --bg-fern:   #2a3d2b;   /* slightly lighter forest for cards on moss */
-      --surface:   #faf7f1;
-      --border:    #c5bc9e;
-      --border2:   #9aaa7a;   /* green-tinted border */
+      /* -- Backgrounds ----------------------------------------- */
+      --bg:           #d4d9e0;   /* silver-blue grey - main page bg  */
+      --bg2:          #c2c8d2;   /* slightly deeper silver           */
+      --bg-deep:      #1e2a30;   /* charcoal - map + about sections  */
+      --bg-deep2:     #253038;   /* slightly lighter charcoal        */
+      --surface:      #e8eaed;   /* light silver - card surfaces     */
+      --surface-warm: #ede8e0;   /* warm cream - tan card surfaces   */
 
-      /* Green palette — the main colour story */
-      --green-dark:  #2d5016;  /* deep canopy */
-      --green-mid:   #4a7c1f;  /* vivid leaf */
-      --green-bright:#72b035;  /* fresh spring green — eye-catching */
-      --green-sage:  #7a9e5a;  /* sage — on parchment */
-      --green-pale:  #c8dea8;  /* pale fern — bg washes */
-      --green-wash:  #e8f2d8;  /* very light green wash */
+      /* -- Borders --------------------------------------------- */
+      --border:       #b0b8c4;   /* cool grey border                 */
+      --border2:      #8a9488;   /* grey-green border                */
 
-      /* Earthy neutrals */
-      --sienna:    #7a5c3a;
-      --text:      #1c2412;   /* very dark green-black */
-      --muted:     #4a5e38;   /* muted green-brown */
-      --contour:   #a8b88a;   /* green-tinted contour lines */
-      --contour2:  #8a9e68;
+      /* -- Greens (from the organic collage materials) --------- */
+      --green:        #7a9c6e;   /* mid sage green                   */
+      --green-dark:   #4a6840;   /* deep forest green                */
+      --green-pale:   #a3bc8e;   /* pale fern                        */
+      --green-wash:   #c8d8bc;   /* very light green wash            */
 
+      /* -- Silver-blue (dominant poster tone) ------------------ */
+      --silver:       #b8bfc9;
+      --silver-light: #dde2e8;
+      --silver-dark:  #7a8494;
+
+      /* -- Warm tan (paper, fabric, wood in the poster) -------- */
+      --tan:          #c8b89a;
+      --tan-light:    #e8e0d0;
+      --tan-dark:     #8a7860;
+
+      /* -- Typography ------------------------------------------ */
+      --text:         #1a2530;   /* deep slate - main text          */
+      --text-light:   #e8eaed;   /* for use on dark sections        */
+      --muted:        #4a5c50;   /* warm grey-green body text       */
+      --muted-light:  #a8b8a0;   /* muted text on dark sections     */
+      --contour:      #8a9c8a;   /* contour line colour             */
+
+      /* -- Font stacks ----------------------------------------- */
       --heading: 'DM Serif Display', serif;
       --body:    'DM Sans', sans-serif;
     }
 
-    /* ─── RESET & BASE ──────────────────────────────────────── */
+
+    /* =============================================================
+       RESET & BASE
+    ============================================================= */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
@@ -46,32 +67,50 @@
       font-size: 16px;
       line-height: 1.75;
     }
-    a { color: var(--green-mid); text-decoration: none; }
+    a { color: var(--green-dark); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* ─── CONTOUR PATTERN — green-tinted ───────────────────── */
+
+    /* =============================================================
+       CONTOUR BACKGROUND PATTERNS
+       SVG contour lines baked as repeating backgrounds.
+       .contour-bg      - light silver sections
+       .contour-bg-dark - dark charcoal sections
+    ============================================================= */
     .contour-bg {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cpath d='M-20,100 Q50,60 120,100 Q190,140 260,100 Q330,60 420,100' fill='none' stroke='%23a8b88a' stroke-width='1' opacity='0.55'/%3E%3Cpath d='M-20,130 Q50,90 120,130 Q190,170 260,130 Q330,90 420,130' fill='none' stroke='%23a8b88a' stroke-width='1' opacity='0.4'/%3E%3Cpath d='M-20,70 Q50,30 120,70 Q190,110 260,70 Q330,30 420,70' fill='none' stroke='%23a8b88a' stroke-width='1' opacity='0.4'/%3E%3Cpath d='M-20,160 Q50,120 120,160 Q190,200 260,160 Q330,120 420,160' fill='none' stroke='%23a8b88a' stroke-width='0.7' opacity='0.3'/%3E%3Cpath d='M-20,40 Q50,0 120,40 Q190,80 260,40 Q330,0 420,40' fill='none' stroke='%23a8b88a' stroke-width='0.7' opacity='0.3'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cpath d='M-20,100 Q50,60 120,100 Q190,140 260,100 Q330,60 420,100' fill='none' stroke='%238a9488' stroke-width='1' opacity='0.45'/%3E%3Cpath d='M-20,130 Q50,90 120,130 Q190,170 260,130 Q330,90 420,130' fill='none' stroke='%238a9488' stroke-width='1' opacity='0.3'/%3E%3Cpath d='M-20,70 Q50,30 120,70 Q190,110 260,70 Q330,30 420,70' fill='none' stroke='%238a9488' stroke-width='1' opacity='0.3'/%3E%3Cpath d='M-20,160 Q50,120 120,160 Q190,200 260,160 Q330,120 420,160' fill='none' stroke='%238a9488' stroke-width='0.7' opacity='0.2'/%3E%3Cpath d='M-20,40 Q50,0 120,40 Q190,80 260,40 Q330,0 420,40' fill='none' stroke='%238a9488' stroke-width='0.7' opacity='0.2'/%3E%3C/svg%3E");
       background-size: 400px 200px;
     }
 
-    /* Dark moss contour — for use on deep green sections */
     .contour-bg-dark {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cpath d='M-20,100 Q50,60 120,100 Q190,140 260,100 Q330,60 420,100' fill='none' stroke='%234a7c1f' stroke-width='1.2' opacity='0.5'/%3E%3Cpath d='M-20,130 Q50,90 120,130 Q190,170 260,130 Q330,90 420,130' fill='none' stroke='%234a7c1f' stroke-width='1' opacity='0.35'/%3E%3Cpath d='M-20,70 Q50,30 120,70 Q190,110 260,70 Q330,30 420,70' fill='none' stroke='%234a7c1f' stroke-width='1' opacity='0.35'/%3E%3Cpath d='M-20,160 Q50,120 120,160 Q190,200 260,160 Q330,120 420,160' fill='none' stroke='%234a7c1f' stroke-width='0.8' opacity='0.25'/%3E%3Cpath d='M-20,40 Q50,0 120,40 Q190,80 260,40 Q330,0 420,40' fill='none' stroke='%234a7c1f' stroke-width='0.8' opacity='0.25'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cpath d='M-20,100 Q50,60 120,100 Q190,140 260,100 Q330,60 420,100' fill='none' stroke='%234a6840' stroke-width='1.2' opacity='0.45'/%3E%3Cpath d='M-20,130 Q50,90 120,130 Q190,170 260,130 Q330,90 420,130' fill='none' stroke='%234a6840' stroke-width='1' opacity='0.3'/%3E%3Cpath d='M-20,70 Q50,30 120,70 Q190,110 260,70 Q330,30 420,70' fill='none' stroke='%234a6840' stroke-width='1' opacity='0.3'/%3E%3Cpath d='M-20,160 Q50,120 120,160 Q190,200 260,160 Q330,120 420,160' fill='none' stroke='%234a6840' stroke-width='0.8' opacity='0.2'/%3E%3Cpath d='M-20,40 Q50,0 120,40 Q190,80 260,40 Q330,0 420,40' fill='none' stroke='%234a6840' stroke-width='0.8' opacity='0.2'/%3E%3C/svg%3E");
       background-size: 400px 200px;
     }
 
-    /* ─── LAYOUT ────────────────────────────────────────────── */
-    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
-    section { padding: 80px 0; border-bottom: 1px solid var(--border); }
 
+    /* =============================================================
+       LAYOUT HELPERS
+    ============================================================= */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Section label - small uppercase text above each heading.
+       Use .label on light sections, .label-light on dark ones.   */
     .label {
       font-family: var(--body);
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--green-mid);
+      color: var(--green-dark);
       margin-bottom: 10px;
       display: flex;
       align-items: center;
@@ -82,93 +121,115 @@
       display: inline-block;
       width: 20px;
       height: 1.5px;
-      background: var(--green-bright);
+      background: var(--green);
     }
-    /* Light label — for use on dark moss sections */
-    .label-light {
-      color: var(--green-pale);
-    }
-    .label-light::before { background: var(--green-bright); }
+    .label-light            { color: var(--green-pale); }
+    .label-light::before    { background: var(--green-pale); }
 
+    /* Headings */
     h1, h2, h3 { font-family: var(--heading); line-height: 1.2; color: var(--text); }
     h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 400; }
-    h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 400; margin-bottom: 32px; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2rem);   font-weight: 400; margin-bottom: 32px; }
     h3 { font-size: 1.1rem; font-weight: 400; margin-bottom: 8px; font-family: var(--heading); }
-    p  { color: var(--muted); max-width: 620px; }
 
-    /* ─── NAV ───────────────────────────────────────────────── */
+    p { color: var(--muted); max-width: 620px; }
+
+
+    /* =============================================================
+       NAVIGATION
+       Sticky bar that follows the user as they scroll.
+       To edit: change the name span and the href links.
+    ============================================================= */
     nav {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(242, 237, 227, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(212, 217, 224, 0.96);
       backdrop-filter: blur(8px);
-      border-bottom: 2px solid var(--green-bright);
+      border-bottom: 2px solid var(--green);
       padding: 14px 24px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+
+    /* The crosshair symbol before the name is purely decorative */
     .nav-name {
       font-family: var(--heading);
       font-size: 1.05rem;
       color: var(--text);
     }
     .nav-name::before {
-      content: '⊕ ';
+      content: '\u2295 ';
       font-size: 0.85rem;
-      color: var(--green-bright);
+      color: var(--green);
     }
+
     .nav-links { display: flex; gap: 28px; list-style: none; }
     .nav-links a {
-      font-size: 0.875rem; color: var(--muted);
-      font-family: var(--body); font-weight: 500;
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-family: var(--body);
+      font-weight: 500;
       transition: color 0.2s;
     }
-    .nav-links a:hover { color: var(--green-mid); text-decoration: none; }
+    .nav-links a:hover { color: var(--green-dark); text-decoration: none; }
 
-    /* ─── HERO ──────────────────────────────────────────────── */
+
+    /* =============================================================
+       HERO SECTION
+       The first thing anyone sees. Gradient silver-to-green wash.
+       To edit: update .hero-tag text, h1, p.hero-sub, p.hero-coord
+                and the two button hrefs in the HTML below.
+    ============================================================= */
     #hero {
       padding: 100px 0 80px;
       border-bottom: 1px solid var(--border);
-      position: relative; overflow: hidden;
-      background: var(--green-wash);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--silver-light) 0%, var(--bg) 60%, var(--green-wash) 100%);
     }
-    /* Topo circle decorations — bright green on the pale wash */
+
+    /* Decorative topo rings - positioned top-right */
     #hero::before {
       content: '';
       position: absolute; right: -60px; top: -80px;
       width: 520px; height: 520px; border-radius: 50%;
-      border: 1.5px solid var(--green-sage);
-      opacity: 0.4; pointer-events: none;
+      border: 1.5px solid var(--silver-dark);
+      opacity: 0.3; pointer-events: none;
     }
     #hero::after {
       content: '';
       position: absolute; right: -20px; top: -40px;
       width: 380px; height: 380px; border-radius: 50%;
-      border: 1px solid var(--green-bright);
-      opacity: 0.25; pointer-events: none;
+      border: 1px solid var(--green-pale);
+      opacity: 0.3; pointer-events: none;
     }
+
     .hero-inner { position: relative; z-index: 1; }
 
-    /* Green stripe at left edge of hero */
+    /* Vertical colour stripe on the left edge */
     .hero-stripe {
       position: absolute; left: 0; top: 0; bottom: 0;
       width: 5px;
-      background: linear-gradient(to bottom, var(--green-bright), var(--green-dark));
+      background: linear-gradient(to bottom, var(--green), var(--tan-dark));
     }
 
+    /* Status badge - edit text in HTML */
     .hero-tag {
       display: inline-flex; align-items: center; gap: 8px;
-      background: var(--green-dark);
-      border-radius: 4px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      color: var(--green-pale);
+      background: var(--bg-deep);
+      border-radius: 4px; padding: 5px 12px;
+      font-size: 0.78rem; color: var(--green-pale);
       font-family: var(--body); font-weight: 600;
       letter-spacing: 0.06em; text-transform: uppercase;
       margin-bottom: 28px;
     }
+    /* Animated pulsing dot inside the badge */
     .hero-tag::before {
       content: '';
       width: 6px; height: 6px; border-radius: 50%;
-      background: var(--green-bright);
+      background: var(--green-pale);
       animation: pulse 2.5s infinite;
     }
     @keyframes pulse {
@@ -176,129 +237,157 @@
       50%       { opacity: 0.2; }
     }
 
-    .hero-title { margin-bottom: 20px; }
-    .hero-title em { color: var(--green-mid); font-style: italic; }
+    .hero-title         { margin-bottom: 20px; }
+    .hero-title em      { color: var(--green-dark); font-style: italic; }
 
     .hero-sub {
       font-size: 1.05rem; color: var(--muted);
       margin-bottom: 32px; max-width: 500px; line-height: 1.8;
     }
+
+    /* Decorative coordinate string - monospace for map feel */
     .hero-coord {
-      font-size: 0.78rem; color: var(--contour2);
+      font-size: 0.78rem; color: var(--silver-dark);
       font-family: monospace; letter-spacing: 0.06em; margin-bottom: 36px;
     }
 
+    /* Buttons */
     .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn {
       display: inline-block; padding: 11px 22px; border-radius: 4px;
       font-family: var(--body); font-weight: 600; font-size: 0.88rem;
       transition: all 0.2s; cursor: pointer; letter-spacing: 0.01em;
     }
-    .btn-primary { background: var(--green-mid); color: #f2ede3; }
-    .btn-primary:hover { background: var(--green-dark); text-decoration: none; }
-    .btn-ghost { border: 1.5px solid var(--border2); color: var(--text); background: transparent; }
-    .btn-ghost:hover { border-color: var(--green-mid); color: var(--green-mid); text-decoration: none; }
+    .btn-primary { background: var(--bg-deep); color: var(--green-pale); }
+    .btn-primary:hover { background: #162028; text-decoration: none; }
+    .btn-ghost { border: 1.5px solid var(--silver-dark); color: var(--text); background: transparent; }
+    .btn-ghost:hover { border-color: var(--green-dark); color: var(--green-dark); text-decoration: none; }
 
-    /* ─── MAP SECTION — deep moss background ───────────────── */
+
+    /* =============================================================
+       FEATURED MAP SECTION
+       Dark charcoal background so the map pops.
+       The actual map is rendered by Leaflet - see the JS at the
+       bottom of this file. Edit marker locations there.
+    ============================================================= */
     #map-section {
-      background: var(--bg-moss);
-      border-bottom: 3px solid var(--green-bright);
+      background: var(--bg-deep);
+      border-bottom: 3px solid var(--green);
     }
-    #map-section .label { color: var(--green-bright); }
-    #map-section h2 { color: var(--green-pale); }
-    #map-section p { color: var(--green-pale); opacity: 0.75; }
+    #map-section .label { color: var(--green-pale); }
+    #map-section h2     { color: var(--tan-light); }
+    #map-section p      { color: var(--muted-light); opacity: 0.85; }
 
+    /* The map container - Leaflet needs an explicit pixel height */
     #map {
       width: 100%; height: 480px;
       border-radius: 4px;
-      border: 2px solid var(--green-bright);
+      border: 1.5px solid var(--green);
       overflow: hidden;
     }
+
+    /* Cartographic corner-tick frame around the map */
     .map-frame { position: relative; display: inline-block; width: 100%; }
     .map-frame::before, .map-frame::after {
       content: ''; position: absolute;
       width: 16px; height: 16px;
-      border-color: var(--green-bright); border-style: solid;
+      border-color: var(--green-pale); border-style: solid;
       z-index: 10; pointer-events: none;
     }
-    .map-frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    .map-frame::after  { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .map-frame::before { top: -1px;  left: -1px;  border-width: 2px 0 0 2px; }
+    .map-frame::after  { top: -1px;  right: -1px; border-width: 2px 2px 0 0; }
+
     .map-frame-inner { position: relative; }
     .map-frame-inner::before, .map-frame-inner::after {
       content: ''; position: absolute;
       width: 16px; height: 16px;
-      border-color: var(--green-bright); border-style: solid;
+      border-color: var(--green-pale); border-style: solid;
       z-index: 10; pointer-events: none;
     }
-    .map-frame-inner::before { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .map-frame-inner::before { bottom: -1px; left: -1px;  border-width: 0 0 2px 2px; }
     .map-frame-inner::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
     .map-caption {
       margin-top: 10px; font-size: 0.8rem;
-      color: var(--green-sage); font-family: monospace; opacity: 0.7;
+      color: var(--muted-light); font-family: monospace; opacity: 0.6;
     }
 
-    /* ─── CASE STUDIES ──────────────────────────────────────── */
-    #work { background: var(--bg); }
+
+    /* =============================================================
+       CASE STUDIES SECTION
+       Each project is a .case-card inside .case-grid.
+       To add a project: copy one entire .case-card block in the HTML
+       and edit its content. To remove one: delete that block.
+    ============================================================= */
+    #work { background: var(--bg2); }
 
     .case-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 20px;
     }
+
     .case-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--green-bright);
-      border-radius: 4px;
-      padding: 28px;
+      background: var(--surface-warm);
+      border: 1px solid var(--tan);
+      border-top: 3px solid var(--green);
+      border-radius: 4px; padding: 28px;
       transition: border-top-color 0.2s, box-shadow 0.2s;
-      position: relative;
     }
     .case-card:hover {
       border-top-color: var(--green-dark);
-      box-shadow: 0 4px 20px rgba(74, 124, 31, 0.1);
+      box-shadow: 0 4px 20px rgba(30, 34, 32, 0.12);
     }
+
+    /* Category tag above each card title */
     .case-tag {
       font-size: 0.72rem; font-family: var(--body); font-weight: 600;
-      color: var(--green-mid); letter-spacing: 0.1em;
+      color: var(--green-dark); letter-spacing: 0.1em;
       text-transform: uppercase; margin-bottom: 10px;
     }
-    .case-card h3 { color: var(--text); margin-bottom: 10px; }
-    .case-card p  { font-size: 0.9rem; margin-bottom: 16px; }
-    .case-meta { display: flex; flex-wrap: wrap; gap: 8px; }
 
+    .case-card h3 { color: var(--text); margin-bottom: 10px; }
+    .case-card p  { font-size: 0.9rem; margin-bottom: 16px; color: var(--muted); }
+    .case-meta    { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Tool pills - the small tags at the bottom of each card */
     .pill {
       font-size: 0.72rem;
-      background: var(--green-wash);
-      border: 1px solid var(--green-pale);
-      color: var(--green-dark);
+      background: var(--silver-light);
+      border: 1px solid var(--silver);
+      color: var(--bg-deep);
       border-radius: 3px; padding: 3px 9px;
       font-family: var(--body); font-weight: 600;
       letter-spacing: 0.03em;
     }
 
-    /* ─── SKILLS — alternating green accent tops ────────────── */
-    #skills { background: var(--green-wash); }
+
+    /* =============================================================
+       SKILLS SECTION
+       Four cards, each with a different accent colour on top.
+       To edit: update the <li> items in the HTML below.
+    ============================================================= */
+    #skills { background: var(--silver-light); }
 
     .skills-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 16px;
     }
-    /* Each skill card gets a different shade of green on top */
+
     .skill-group {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      border: 1px solid var(--tan);
       border-radius: 4px; padding: 20px;
-      border-top: 3px solid var(--green-bright);
+      border-top: 3px solid var(--green);       /* card 1 - bright green */
     }
-    .skill-group:nth-child(2) { border-top-color: var(--green-mid); }
-    .skill-group:nth-child(3) { border-top-color: var(--green-sage); }
-    .skill-group:nth-child(4) { border-top-color: var(--green-dark); }
+    .skill-group:nth-child(2) { border-top-color: var(--silver-dark); } /* card 2 - slate */
+    .skill-group:nth-child(3) { border-top-color: var(--green-pale);  } /* card 3 - pale green */
+    .skill-group:nth-child(4) { border-top-color: var(--tan-dark);    } /* card 4 - tan */
 
     .skill-group h3 {
       font-family: var(--body); font-size: 0.78rem; font-weight: 600;
-      color: var(--green-mid); margin-bottom: 12px;
+      color: var(--green-dark); margin-bottom: 12px;
       text-transform: uppercase; letter-spacing: 0.1em;
     }
     .skill-group ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
@@ -306,60 +395,64 @@
       font-size: 0.9rem; color: var(--muted);
       padding-left: 14px; position: relative;
     }
+    /* Triangle map-point marker */
     .skill-group li::before {
-      content: '▸'; position: absolute; left: 0;
-      color: var(--green-bright); font-size: 0.65rem; top: 3px;
+      content: '\25b8'; position: absolute; left: 0;
+      color: var(--green); font-size: 0.65rem; top: 3px;
     }
 
-    /* ─── ABOUT — deep moss section ─────────────────────────── */
+
+    /* =============================================================
+       ABOUT SECTION
+       Dark charcoal background - pairs with the map section.
+       To edit: update the blockquote and the two paragraphs below.
+    ============================================================= */
     #about {
-      background: var(--bg-moss);
-      border-bottom: 1px solid var(--green-dark);
+      background: var(--bg-deep);
+      border-bottom: 1px solid #243038;
     }
-    #about h2 { color: var(--green-pale); }
-    #about p  { color: rgba(200, 222, 168, 0.75); }
+    #about h2 { color: var(--tan-light); }
+    #about p  { color: var(--muted-light); opacity: 0.8; }
 
     #about blockquote {
-      border-left: 3px solid var(--green-bright);
-      padding: 4px 0 4px 20px;
-      margin: 28px 0;
-      font-family: var(--heading);
-      font-size: 1.15rem;
-      color: var(--green-pale);
-      font-style: italic;
+      border-left: 3px solid var(--green-pale);
+      padding: 4px 0 4px 20px; margin: 28px 0;
+      font-family: var(--heading); font-size: 1.15rem;
+      color: var(--silver-light); font-style: italic;
       max-width: 600px; line-height: 1.6;
     }
 
-    /* ─── CONTACT ───────────────────────────────────────────── */
+
+    /* =============================================================
+       CONTACT SECTION
+       To edit: update the three links in the HTML below.
+    ============================================================= */
     #contact { border-bottom: none; background: var(--bg); }
 
     .contact-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 52px 48px;
-      text-align: center;
-      position: relative; overflow: hidden;
+      background: var(--surface-warm);
+      border: 1px solid var(--tan);
+      border-radius: 4px; padding: 52px 48px;
+      text-align: center; position: relative; overflow: hidden;
     }
-    /* Green topo rings in contact card */
+
+    /* Decorative topo rings in the bottom-right corner */
     .contact-card::before {
       content: '';
       position: absolute; right: -80px; bottom: -80px;
       width: 320px; height: 320px; border-radius: 50%;
-      border: 1px solid var(--green-pale); opacity: 0.6;
+      border: 1px solid var(--silver); opacity: 0.5;
     }
     .contact-card::after {
       content: '';
       position: absolute; right: -30px; bottom: -30px;
       width: 200px; height: 200px; border-radius: 50%;
-      border: 1.5px solid var(--green-bright); opacity: 0.35;
+      border: 1.5px solid var(--green-pale); opacity: 0.4;
     }
-    /* Third ring */
     .contact-card .ring3 {
       position: absolute; right: -120px; bottom: -120px;
       width: 460px; height: 460px; border-radius: 50%;
-      border: 1px solid var(--green-pale); opacity: 0.25;
-      pointer-events: none;
+      border: 1px solid var(--tan); opacity: 0.3; pointer-events: none;
     }
 
     .contact-card h2 { margin-bottom: 12px; position: relative; z-index: 1; }
@@ -369,30 +462,35 @@
       flex-wrap: wrap; position: relative; z-index: 1;
     }
 
-    /* ─── FOOTER ────────────────────────────────────────────── */
+
+    /* =============================================================
+       FOOTER
+    ============================================================= */
     footer {
       padding: 20px 24px; text-align: center;
-      font-size: 0.78rem; color: var(--green-sage);
-      background: var(--bg-moss);
+      font-size: 0.78rem; color: var(--muted-light);
+      background: var(--bg-deep);
       font-family: monospace; letter-spacing: 0.04em;
     }
 
-    /* ─── RESPONSIVE ────────────────────────────────────────── */
+
+    /* =============================================================
+       RESPONSIVE - mobile adjustments
+    ============================================================= */
     @media (max-width: 600px) {
       nav { flex-direction: column; gap: 10px; align-items: flex-start; }
       .contact-card { padding: 32px 20px; }
       #map { height: 300px; }
       #hero::before, #hero::after { display: none; }
     }
+
   </style>
 </head>
 
 <body>
 
-  <!-- ═══════════════════════════════════════════
-       NAVIGATION
-       Replace "Your Name" with your actual name.
-  ════════════════════════════════════════════ -->
+  <!-- NAV
+       Edit: change the name and the href links -->
   <nav>
     <span class="nav-name">Jeslyn Ng</span>
     <ul class="nav-links">
@@ -405,10 +503,9 @@
   </nav>
 
 
-  <!-- ═══════════════════════════════════════════
-       HERO
-       Edit the text between the tags below.
-  ════════════════════════════════════════════ -->
+  <!-- HERO
+       Edit: hero-tag text, h1, hero-sub paragraph,
+             hero-coord string, and both button hrefs -->
   <section id="hero" class="contour-bg">
     <div class="hero-stripe"></div>
     <div class="container">
@@ -416,20 +513,17 @@
 
         <div class="hero-tag">Open to opportunities</div>
 
-        <!-- Main headline — edit this -->
         <h1 class="hero-title">
           GIS specialist mapping<br>
-          <em>climate & environmental impact</em>
+          <em>climate &amp; environmental impact</em>
         </h1>
 
-        <!-- One-sentence description — edit this -->
         <p class="hero-sub">
-          I use spatial data to support environmental decision-making —
+          I use spatial data to support environmental decision-making &mdash;
           from EIA mapping to carbon and canopy height analysis.
         </p>
 
-        <!-- Decorative coordinate string — edit to your city's coordinates -->
-        <p class="hero-coord">3.1244° N, 101.5831° E · Malaysia</p>
+        <p class="hero-coord">3.1244&deg; N, 101.5831&deg; E &middot; Malaysia</p>
 
         <div class="btn-group">
           <a href="#map-section" class="btn btn-primary">Explore the map</a>
@@ -441,10 +535,9 @@
   </section>
 
 
-  <!-- ═══════════════════════════════════════════
-       FEATURED MAP — dark moss background
-       The live Leaflet map. Edit markers below.
-  ════════════════════════════════════════════ -->
+  <!-- FEATURED MAP
+       Edit: the section title and description paragraph here.
+             Edit marker locations in the JavaScript at the bottom. -->
   <section id="map-section" class="contour-bg-dark">
     <div class="container">
 
@@ -452,9 +545,8 @@
       <h2>Green Space Explorer</h2>
 
       <p style="margin-bottom: 24px;">
-        An interactive map showing urban green space coverage — built with Leaflet.js
-        and OpenStreetMap data. Click the markers to explore. Replace them with your
-        own project locations.
+        An interactive map of project locations across Malaysia &mdash; built with
+        Leaflet.js and OpenStreetMap data. Click the markers to explore.
       </p>
 
       <div class="map-frame">
@@ -464,17 +556,17 @@
       </div>
 
       <p class="map-caption">
-        © OpenStreetMap contributors · © CARTO · Built with Leaflet.js
+        &copy; OpenStreetMap contributors &middot; &copy; CARTO &middot; Built with Leaflet.js
       </p>
 
     </div>
   </section>
 
 
-  <!-- ═══════════════════════════════════════════
-       CASE STUDIES
-       Each .case-card is one project.
-  ════════════════════════════════════════════ -->
+  <!-- CASE STUDIES
+       Edit: update each .case-card with your real project details.
+       To add a project: copy one full .case-card block and paste it.
+       To remove one: delete that block. -->
   <section id="work">
     <div class="container">
 
@@ -483,7 +575,7 @@
 
       <div class="case-grid">
 
-        <!-- PROJECT 1 — edit or duplicate this card -->
+        <!-- PROJECT 1 -->
         <div class="case-card">
           <div class="case-tag">EIA Mapping</div>
           <h3>Flood-risk spatial analysis</h3>
@@ -498,7 +590,7 @@
           </div>
         </div>
 
-        <!-- PROJECT 2 — edit this card -->
+        <!-- PROJECT 2 -->
         <div class="case-card">
           <div class="case-tag">SIA Mapping</div>
           <h3>Community impact mapping</h3>
@@ -513,7 +605,7 @@
           </div>
         </div>
 
-        <!-- PROJECT 3 — edit or remove this card -->
+        <!-- PROJECT 3 -->
         <div class="case-card">
           <div class="case-tag">Climate GIS</div>
           <h3>Urban heat island analysis</h3>
@@ -532,15 +624,14 @@
   </section>
 
 
-  <!-- ═══════════════════════════════════════════
-       SKILLS
-       Add or remove items from each list freely.
-  ════════════════════════════════════════════ -->
+  <!-- SKILLS
+       Edit: add or remove <li> items in each group.
+       The four cards automatically get different accent colours. -->
   <section id="skills">
     <div class="container">
 
       <p class="label">Toolkit</p>
-      <h2>Skills & tools</h2>
+      <h2>Skills &amp; tools</h2>
 
       <div class="skills-grid">
 
@@ -564,7 +655,7 @@
         </div>
 
         <div class="skill-group">
-          <h3>Data & Analysis</h3>
+          <h3>Data &amp; Analysis</h3>
           <ul>
             <li>Python (geopandas)</li>
             <li>Remote sensing</li>
@@ -587,10 +678,8 @@
   </section>
 
 
-  <!-- ═══════════════════════════════════════════
-       ABOUT — deep moss green section
-       Write this in your own voice.
-  ════════════════════════════════════════════ -->
+  <!-- ABOUT
+       Edit: the blockquote and both paragraphs below. -->
   <section id="about" class="contour-bg-dark">
     <div class="container">
 
@@ -598,15 +687,15 @@
       <h2>Why climate GIS</h2>
 
       <blockquote>
-        "Spatial data is one of the most powerful tools we have for understanding
-        how environmental change plays out across real communities and ecosystems."
+        &ldquo;Spatial data is one of the most powerful tools we have for understanding
+        how environmental change plays out across real communities and ecosystems.&rdquo;
       </blockquote>
 
       <p>
-        I'm a GIS specialist with a background in environmental science,
+        I&rsquo;m a GIS specialist with a background in environmental science,
         now focused on applying spatial analysis to climate and sustainability challenges.
         I care about turning complex geographic data into maps that actually help
-        decision-makers understand what's at stake.
+        decision-makers understand what&rsquo;s at stake.
       </p>
 
       <br>
@@ -620,79 +709,78 @@
   </section>
 
 
-  <!-- ═══════════════════════════════════════════
-       CONTACT
-       Replace the email and LinkedIn URL below.
-  ════════════════════════════════════════════ -->
+  <!-- CONTACT
+       Edit: the three links below (email, LinkedIn, GitHub). -->
   <section id="contact">
     <div class="container">
       <div class="contact-card">
         <div class="ring3"></div>
-        <h2>Let's connect</h2>
+        <h2>Let&rsquo;s connect</h2>
         <p>
           Open to roles in climate GIS, environmental data, and spatial analysis.
           Feel free to reach out.
         </p>
         <div class="contact-links">
-          <a href="mailto:j.nsk.1408@gmail.com"               class="btn btn-primary">Email me</a>
-          <a href="https://linkedin.com/in/jeslyn-ng-7252a518a" class="btn btn-ghost" target="_blank">LinkedIn</a>
-          <a href="https://github.com/yourusername"     class="btn btn-ghost" target="_blank">GitHub</a>
+          <a href="mailto:j.nsk.1408@gmail.com"                 class="btn btn-primary">Email me</a>
+          <a href="https://linkedin.com/in/jeslyn-ng-7252a518a"  class="btn btn-ghost" target="_blank">LinkedIn</a>
+          <a href="https://github.com/jeslyn-projects"           class="btn btn-ghost" target="_blank">GitHub</a>
         </div>
       </div>
     </div>
   </section>
 
 
-  <!-- ═══════════════════════════════════════════
-       FOOTER
-  ════════════════════════════════════════════ -->
+  <!-- FOOTER -->
   <footer>
-    <p>© 2026 Jeslyn Ng · Built with Leaflet.js & GitHub Pages · 3.1244° N, 101.5831° E</p>
+    <p>&copy; 2026 Jeslyn Ng &middot; Built with Leaflet.js &amp; GitHub Pages &middot; 3.1244&deg; N, 101.5831&deg; E</p>
   </footer>
 
 
-  <!-- ═══════════════════════════════════════════
+  <!-- =============================================================
        LEAFLET MAP JAVASCRIPT
-       Edit the coordinates and marker text below.
-  ════════════════════════════════════════════ -->
+       HOW TO EDIT MARKERS:
+       Each marker has a format of:
+         L.marker([LATITUDE, LONGITUDE])
+           .addTo(map)
+           .bindPopup('<strong>Title</strong><br>Description<br>Tools: ...');
+       1. Google your project location name + "coordinates"
+          to get the latitude and longitude numbers.
+       2. Replace the numbers inside L.marker([ , ])
+       3. Edit the popup text between the single quotes
+       4. Copy and paste a marker block to add more locations
+  ============================================================= -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
 
-    // 1. CREATE THE MAP
-    // [latitude, longitude] and zoom level.
-    // 1.3521, 103.8198 = Singapore — change to your city.
-    const map = L.map('map').setView([1.3521, 103.8198], 11);
+    // Starting view: [latitude, longitude], zoom level
+    // Currently set to Kuala Lumpur, Malaysia
+    const map = L.map('map').setView([3.1244, 101.5831], 11);
 
-    // 2. ADD MAP TILES
-    // Using CartoDB Voyager — warm cartographic style.
+    // Map tile layer - CartoDB Voyager (warm cartographic style)
     L.tileLayer(
       'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
       {
-        attribution: '© OpenStreetMap contributors © CARTO',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
         maxZoom: 19
       }
     ).addTo(map);
 
-    // 3. ADD MARKERS
-    // Format: L.marker([latitude, longitude]).addTo(map).bindPopup("Text");
-    // Replace these with your real project locations.
-
-    // ── MARKER 1 ── Replace with your project location
-    L.marker([1.3000, 103.8000])
+    // MARKER 1 - replace with your real project location
+    L.marker([3.0700, 101.5200])
       .addTo(map)
       .bindPopup(
         '<strong>Flood-risk mapping</strong><br>EIA project, 2023<br>Tools: QGIS, DEM data'
       );
 
-    // ── MARKER 2 ── Replace with your project location
-    L.marker([1.3800, 103.7600])
+    // MARKER 2 - replace with your real project location
+    L.marker([3.1600, 101.6200])
       .addTo(map)
       .bindPopup(
         '<strong>Community impact mapping</strong><br>SIA project, 2024<br>Tools: QGIS, Census data'
       );
 
-    // ── MARKER 3 ── Replace with your project location
-    L.marker([1.4200, 103.8300])
+    // MARKER 3 - replace with your real project location
+    L.marker([3.1900, 101.5500])
       .addTo(map)
       .bindPopup(
         '<strong>Green space analysis</strong><br>Urban ecology, 2024<br>Tools: Earth Engine, Landsat'
